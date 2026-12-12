@@ -3,6 +3,12 @@
   "name": "CareSure Local Environment",
   "values": [
     {
+      "key": "demoPassword",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
       "key": "baseUrl",
       "value": "http://localhost:5000",
       "type": "default",
