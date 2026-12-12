@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from './config/db.js';
+import { env } from './config/env.js';
 import { User } from './models/User.js';
 import { Claim } from './models/Claim.js';
 import { Setting } from './models/Setting.js';
@@ -445,6 +446,15 @@ export const BENCHMARK_8_CLAIMS = [
 ];
 
 async function seed() {
+  if (env.NODE_ENV === 'production') {
+    throw new Error('Demo seeding is disabled in production.');
+  }
+
+  const demoPassword = env.DEMO_USER_PASSWORD;
+  if (!demoPassword || demoPassword.length < 16) {
+    throw new Error('Set DEMO_USER_PASSWORD to at least 16 characters before seeding.');
+  }
+
   const isReset = process.argv.includes('--reset');
   console.log(`🌱 Seeding CareSure MongoDB database ${isReset ? '(Full Reset Mode)' : ''}...`);
 
@@ -463,7 +473,7 @@ async function seed() {
   }
 
   // 1. Seed Demo Users
-  const passwordHash = await bcrypt.hash('CareSureDemo2026!', 10);
+  const passwordHash = await bcrypt.hash(demoPassword, 10);
 
   const reviewerUser = await User.findOneAndUpdate(
     { email: 'reviewer@caresure.demo' },

@@ -34,7 +34,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"reviewer@caresure.demo\",\n  \"password\": \"CareSureDemo2026!\"\n}"
+          "raw": "{\n  \"email\": \"reviewer@caresure.demo\",\n  \"password\": \"{{demoPassword}}\"\n}"
         },
         "url": "{{baseUrl}}/api/v1/auth/login"
       }

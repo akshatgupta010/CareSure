@@ -34,7 +34,7 @@ const envSchema = z.object({
   AI_SERVICE_URL: z.string().url('AI_SERVICE_URL must be a valid URL').default('http://localhost:8000'),
   AI_SERVICE_TOKEN: z.string().min(16, 'AI_SERVICE_TOKEN must be at least 16 characters'),
   AI_TIMEOUT_MS: z.coerce.number().default(5000),
-  DEMO_USER_PASSWORD: z.string().default('CareSureDemo2026!'),
+  DEMO_USER_PASSWORD: z.string().optional(),
   LOG_LEVEL: z.string().default('info'),
   SENTRY_DSN: z.string().optional(),
 });

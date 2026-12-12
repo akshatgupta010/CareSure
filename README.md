@@ -188,26 +188,36 @@ The platform includes 8 synchronized benchmark cases seeded directly in MongoDB 
 
 ### Step 1: Configure Environment Variables
 
+Copy each service's `.env.example` to `.env`. Never commit populated `.env` files. Replace every secret placeholder before startup.
+
+Generate a cryptographically secure random value using:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Run separately for each JWT secret, the AI service token, and the local demo password. JWT access and refresh secrets must differ. Use the same AI service token in both services.
+
 1. **Backend (`backend/.env`):**
    ```env
    NODE_ENV=development
    PORT=5000
    MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/backend
-   JWT_ACCESS_SECRET=c1f4e7a3b8d9e2f5a6b0c4d8e1f3a5b7c9d2e4f6a8b0c2d4e6f8a1b3c5d7e9f1
-   JWT_REFRESH_SECRET=e7b4a2d8f1c3e5a9b0d2f4a6c8e1b3d5f7a9c2e4b6d8f0a2c4e6b8d1f3a5c7e9
+   JWT_ACCESS_SECRET=<generate_unique_access_secret>
+   JWT_REFRESH_SECRET=<generate_unique_refresh_secret>
    CLIENT_URL=http://localhost:5173
    CORS_ORIGINS=http://localhost:5173
    AI_SERVICE_URL=http://localhost:8000
-   AI_SERVICE_TOKEN=caresure_ai_secret_token_f932847a98d24b6189ef9
+   AI_SERVICE_TOKEN=<generate_shared_service_token>
    AI_TIMEOUT_MS=5000
-   DEMO_USER_PASSWORD=CareSureDemo2026!
+   DEMO_USER_PASSWORD=<generate_local_demo_password>
    ```
 
 2. **AI Microservice (`ai-service/.env`):**
    ```env
    HOST=0.0.0.0
    PORT=8000
-   AI_SERVICE_TOKEN=caresure_ai_secret_token_f932847a98d24b6189ef9
+   AI_SERVICE_TOKEN=<same_token_as_backend>
    MODELS_DIR=./models
    LOG_LEVEL=info
    ```
@@ -298,12 +308,42 @@ curl http://localhost:5000/ready
 
 ---
 
-## 9. Seed Demo Credentials
+## 9. Local Demo Accounts
 
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
-| **Medical Auditor** | `reviewer@caresure.demo` | `CareSureDemo2026!` | Review queue, verification workspace, decisions, notes |
-| **Revenue Integrity Lead** | `admin@caresure.demo` | `CareSureDemo2026!` | Threshold adjustments, rule engine configuration, audit logs |
+| **Medical Auditor** | `reviewer@caresure.demo` | `DEMO_USER_PASSWORD` | Review queue, verification workspace, decisions, notes |
+| **Revenue Integrity Lead** | `admin@caresure.demo` | `DEMO_USER_PASSWORD` | Threshold adjustments, rule engine configuration, audit logs |
+
+Set `DEMO_USER_PASSWORD` in `backend/.env` before seeding. These accounts are for isolated local development only; never create or expose them in production. Do not share passwords between deployments or commit real credentials.
+
+### Environment variable reference
+
+| Variable | Service | Sensitive |
+|---|---|---|
+| `NODE_ENV` | Backend | No |
+| `PORT` | Backend / AI | No |
+| `MONGODB_URI` | Backend | Yes, if authenticated |
+| `JWT_ACCESS_SECRET` | Backend | Yes |
+| `JWT_REFRESH_SECRET` | Backend | Yes |
+| `JWT_ACCESS_EXPIRES_IN` | Backend | No |
+| `JWT_REFRESH_EXPIRES_IN` | Backend | No |
+| `CLIENT_URL` | Backend | No |
+| `CORS_ORIGINS` | Backend | No |
+| `AI_SERVICE_URL` | Backend | No |
+| `AI_SERVICE_TOKEN` | Backend / AI | Yes |
+| `AI_TIMEOUT_MS` | Backend | No |
+| `DEMO_USER_PASSWORD` | Backend seed | Yes |
+| `UPLOAD_DIR` | Backend | No |
+| `MAX_UPLOAD_MB` | Backend | No |
+| `SENTRY_DSN` | Backend | Configuration-dependent |
+| `MODELS_DIR` | AI | No |
+| `HOST` | AI | No |
+| `LOG_LEVEL` | Backend / AI | No |
+| `VITE_API_BASE_URL` | Frontend | No |
+| `VITE_APP_NAME` | Frontend | No |
+
+Never put secrets in `VITE_` variables; they can be exposed in browser bundles. Rotate previously published secrets and revoke affected sessions; removing values from the current files does not remove them from Git history.
 
 ---
 
@@ -326,8 +366,10 @@ pytest tests/ -v
 ### 3. Newman / Postman REST API Suite (10 Tests)
 ```powershell
 cd backend
-npm run test:postman
+npm run test:postman -- --env-var "demoPassword=$env:DEMO_USER_PASSWORD"
 ```
+Set the PowerShell session variable `DEMO_USER_PASSWORD` securely to the local seed password before running this command, or populate `demoPassword` locally in Postman. Do not export or commit populated environments. Command-line arguments may be visible to local processes.
+
 *Tests live HTTP endpoints: Authentication, token refresh, draft claim intake, review queue retrieval, and dashboard analytics.*
 
 ---
